@@ -94,4 +94,4 @@ jobs:
                   CCLabelBMFont* label = nullptr;
               };
               bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-                  bot = Bot{};
+                  bot = Bot{};          path: ${{ steps.build.outputs.build-output }}

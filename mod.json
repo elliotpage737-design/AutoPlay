@@ -1,0 +1,5 @@
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: v5.11.2
+          target: ${{ matrix.target }}
+          combine: true

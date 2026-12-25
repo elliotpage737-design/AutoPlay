@@ -87,7 +87,68 @@ jobs:
                   }
                   GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
               }
+          };                  if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+                  bot.active = Mod::get()->getSettingValue<bool>("enabled") && !level->isPlatformer();
+                  if (!bot.active) return true;
+                  m_isTestMode = true;
+                  auto label = CCLabelBMFont::create("BOT", "bigFont.fnt");
+                  label->setScale(.35f);
+                  label->setAnchorPoint({0.f, 0.f});
+                  label->setPosition({5.f, 5.f});
+                  this->addChild(label, 1000);
+                  m_fields->label = label;
+                  return true;
+              }
+              void destroyPlayer(PlayerObject* player, GameObject* object) {
+                  PlayLayer::destroyPlayer(player, object);
+                  if (bot.active && object != m_anticheatSpike && player->m_isDead)
+                      bot.died = true;
+              }
+              void postUpdate(float dt) {
+                  PlayLayer::postUpdate(dt);
+                  if (!bot.active) return;
+                  if (m_fields->label) {
+                      auto text = fmt::format("BOT{}  attempt {}  now {:.1f}%",
+                          bot.solved ? " (solved)" : "", bot.attempt, this->getCurrentPercent());
+                      m_fields->label->setString(text.c_str());
+                  }
+                  if (bot.died) this->resetLevel();
+              }
+              void resetLevel() {
+                  if (bot.active) {
+                      if (bot.held) send(this, false);
+                      if (bot.died && !bot.solved)
+                          bot.finishAttempt(m_gameState.m_currentProgress);
+                      bot.died = false;
+                      bot.next = 0;
+                      if (bot.solved) bot.trial = bot.best;
+                  }
+                  PlayLayer::resetLevel();
+              }
+              void levelComplete() {
+                  if (bot.active) {
+                      bot.solved = true;
+                      bot.best = bot.trial;
+                  }
+                  PlayLayer::levelComplete();
+              }
           };
+          EOF
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: v5.11.2
+          target: ${{ matrix.target }}
+          combine: true
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Build Output
+          path: ${{ steps.build.outputs.build-output }}
 
           class $modify(BotPlayLayer, PlayLayer) {
               struct Fields {

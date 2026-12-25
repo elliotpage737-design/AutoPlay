@@ -1,5 +1,16 @@
-      - uses: geode-sdk/build-geode-mod@main
-        with:
-          sdk: v5.11.2
-          target: ${{ matrix.target }}
-          combine: true
+{
+  "geode": "5.11.2",
+  "gd": { "win": "2.2081", "android": "2.2081" },
+  "id": "wooahz.autoplay",
+  "name": "AutoPlay",
+  "version": "v1.0.0",
+  "developer": "wooahz",
+  "description": "A mod that plays the level by itself.",
+  "settings": {
+    "enabled": {
+      "type": "bool",
+      "name": "Bot plays the level",
+      "default": true
+    }
+  }
+}
